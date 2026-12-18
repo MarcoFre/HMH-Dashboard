@@ -55,3 +55,20 @@ if(process.argv[2]){
  console.log(rows.length,paths.length, result.views.filter(v=>v.subview).length);
 }
 console.log("OK");
+{
+ const h=make(build([row]));
+ for(const [id,suffix] of [["weather.a",""],["sensor.p"," Energia Ingresso"],["calendar.a"," Calendario"],["calendar.b"," Calendario"]]){
+   h.labels[id]={label_id:id,name:"HMH Dashboard"+suffix};
+   h.entities[id]={labels:[id]};
+ }
+ const sections=async()=> (await gen(h)).views[0].sections.map(s=>s.cards);
+ const cards=await sections();
+ assert.deepEqual(cards.map(s=>s[0].heading),["Stanze","Meteo","Ingresso rete"]);
+ assert.deepEqual(cards[1].map(c=>c.type),["heading","weather-forecast","heading","calendar"]);
+ assert.deepEqual(cards[1][3].entities,["calendar.a","calendar.b"]);
+ delete h.entities["weather.a"];
+ assert.equal((await sections())[1][0].heading,"Agenda");
+ delete h.entities["calendar.a"];delete h.entities["calendar.b"];
+ assert.equal((await sections()).length,2);
+ console.log("Casa OK");
+}

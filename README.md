@@ -7,7 +7,7 @@ Le stanze e le entità vengono costruite dinamicamente dal catalogo Home Assista
 
 > Il banner è un'illustrazione generata con AI: non è una foto del dispositivo né uno screenshot della GUI effettiva.
 
-## HMH Automatica 1.3.1 per Home Assistant
+## HMH Automatica 1.3.2 per Home Assistant
 
 [Guida e file di installazione](automatica/README.md) per generare una dashboard Lovelace dalle stesse aree ed etichette del display. Puoi usarla anche senza pannello fisico. Serve il catalogo HMH in Home Assistant. Il modulo usa schede native e permette di salvarne l’ordine. La trasparenza delle entità non disponibili richiede Card Mod.
 

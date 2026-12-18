@@ -1,4 +1,4 @@
-# HMH Automatica · 1.3.1
+# HMH Automatica · 1.3.2
 
 Estensione opzionale di HMH Dashboard per Home Assistant. Usa il catalogo esistente dei display ESPHome. Non cambia il firmware né le impostazioni del display. Le schede sono native. Un modulo JavaScript locale genera la struttura di Lovelace con supporto facoltativo a Card Mod per la trasparenza.
 
@@ -7,7 +7,7 @@ Estensione opzionale di HMH Dashboard per Home Assistant. Usa il catalogo esiste
 Usa il [modulo JavaScript](home_assistant/www/hmh_dashboard/hmh-auto.js) e la [configurazione YAML](home_assistant/hmh-auto.yaml). Se usi già il display, verifica il catalogo esistente. Per la sola dashboard web puoi saltare la configurazione ESPHome.
 
 1. Installa il catalogo come descritto nella [guida principale](../README.md#installazione-home-assistant) e verifica che sensor.ha_dashboard_catalog esponga catalogo ed entita.
-2. Copia la cartella home_assistant/www/hmh_dashboard in /config/www/. Registra /local/hmh_dashboard/hmh-auto.js?v=1.3.1 come risorsa modulo JavaScript in Impostazioni → Dashboard → Risorse. Se hai già il modulo inline installato, non aggiungere una seconda copia.
+2. Copia la cartella home_assistant/www/hmh_dashboard in /config/www/. Registra /local/hmh_dashboard/hmh-auto.js?v=1.3.2 come risorsa modulo JavaScript in Impostazioni → Dashboard → Risorse. Se hai già il modulo inline installato, non aggiungere una seconda copia.
 3. Crea una dashboard vuota con percorso hmh-automatica. Incolla home_assistant/hmh-auto.yaml nell'editor della configurazione grezza e ricarica la pagina. Se cambi percorso modifica anche dashboard_path. Per un sensore rinominato aggiungi catalog sotto strategy.
 4. Applica le etichette alle entità. Mantieni la modalità strategia. Assumere il controllo manuale sostituisce la generazione dinamica con schede statiche.
 
@@ -15,7 +15,7 @@ Usa il [modulo JavaScript](home_assistant/www/hmh_dashboard/hmh-auto.js) e la [c
 
 - HMH Dashboard seleziona le entità dei domini supportati dal catalogo. Serve un'area sull'entità o sul dispositivo. I dispositivi raggruppati seguono l'area restituita dal catalogo. Le aree vuote non appaiono. Il meteo etichettato è nella pagina Casa.
 - HMH Dashboard Chip crea badge di stanza tramite il catalogo. Il suffisso “- old” non è un alias.
-- HMH Dashboard Calendario seleziona i calendari dell'agenda.
+- HMH Dashboard Calendario seleziona i calendari dell'agenda. Meteo e Agenda condividono la stessa sezione centrale e si spostano insieme. Senza meteo, Agenda resta autonoma.
 - HMH Dashboard Energia Ingresso seleziona sensori di potenza per i grafici della rete. Usa unità coerenti per il confronto.
 - `HMH Dashboard Sfondo` usa la prima entità `image.*` disponibile in ordine di ID con immagine locale fornita da Home Assistant come sfondo della sola vista Casa. Lo sfondo è centrato, fisso, al 45% di opacità e può essere ritagliato per coprire lo schermo. Se manca, resta lo sfondo del tema. Il cambio di immagine aggiorna la vista senza creare una scheda dedicata.
 - Batterie e misure associate possono essere incluse dal catalogo insieme al dispositivo principale. La pagina Batterie riassume le batterie ausiliarie. Potenza mostra gli abbinamenti e gli ingressi. I grafici usano lo storico di HA.

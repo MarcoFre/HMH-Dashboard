@@ -1,4 +1,4 @@
-// HMH Dashboard · native Lovelace strategy 1.3.1
+// HMH Dashboard · native Lovelace strategy 1.3.2
 const tag = "ll-strategy-dashboard-hmh-auto";
 const cache = new WeakMap();
 const domain = id => id.split(".")[0];
@@ -202,9 +202,17 @@ class HMHAuto extends HTMLElement {
       if(!view.sections.length) view.sections.push(grid([title(area.name,icon)]));
     }
     if(links.length>1) home.sections.push(grid(links));
-    for(const weather of selected("","weather")) home.sections.push(grid([title("Meteo","mdi:weather-partly-cloudy"),
-      {type:"weather-forecast",entity:weather,show_forecast:false}]));
+    const forecasts=selected("","weather");
+    for(const weather of forecasts) home.sections.push(grid([title("Meteo","mdi:weather-partly-cloudy"),
+      {type:"weather-forecast",entity:weather,show_forecast:false,grid_options:wide}]));
+    const middle=forecasts.length ? home.sections[home.sections.length-forecasts.length] : null;
     const agenda=selected(" calendario","calendar");
+    if(agenda.length){
+      const cards=[title("Agenda","mdi:calendar"),
+        {type:"calendar",initial_view:"listWeek",entities:agenda,grid_options:wide}];
+      if(middle) middle.cards.push(...cards);
+      else home.sections.push(grid(cards));
+    }
     const inputs=selected(" energia ingresso","sensor");
     if(inputs.length) home.sections.push(grid([title("Ingresso rete","mdi:transmission-tower"),
       ...inputs.map((id,i)=>graph(id,h.states[id]?.attributes.friendly_name || id,i%2?"indigo":"teal",inputs.length===1?12:6))]));
@@ -214,8 +222,7 @@ class HMHAuto extends HTMLElement {
     const image=backgroundImage(h,images);
     if(image) home.background={image,opacity:45,size:"cover",alignment:"center",repeat:"no-repeat",attachment:"fixed"};
     if(!data.rows.length) home.sections.unshift(grid([{type:"markdown",content:"### Nessuna stanza\nAssegna un’area e l’etichetta HMH Dashboard alle entità."}]));
-    if(agenda.length) home.sections.push(grid([title("Agenda","mdi:calendar"),
-      {type:"calendar",initial_view:"listWeek",entities:agenda}]));
+
     if(powers.size) views.push({type:"sections",title:"Potenza",path:"potenza",sections:[
       grid([title("Potenza istantanea","mdi:flash"),...[...powers].map(id=>({...tile(id),grid_options:wide}))]),
       grid([{type:"history-graph",title:"Ultime 24 ore",hours_to_show:24,entities:[...powers]}])]});
@@ -266,7 +273,7 @@ class HMHOrderEditor extends HTMLElement {
     this.lists=[["rooms","Stanze",rooms.map(v=>[v.path,v.title])]];
     for(const v of views){
       if(v.path==="casa"){
-        this.lists.push(["home","Sezioni di Casa",v.sections.map(s=>[sectionId(s),s.cards[0].heading||s.cards[0].entity||"Avviso"])]);
+        this.lists.push(["home","Sezioni di Casa",v.sections.map(s=>[sectionId(s),s.cards.filter(c=>c.heading).map(c=>c.heading).join(" + ")||s.cards[0].entity||"Avviso"])]);
         continue;
       }
       const cards=v.sections.flatMap(s=>s.cards).filter(c=>c.entity);
