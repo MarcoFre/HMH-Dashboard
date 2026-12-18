@@ -1,4 +1,4 @@
-// HMH Dashboard · native Lovelace strategy 1.3
+// HMH Dashboard · native Lovelace strategy 1.3.1
 const tag = "ll-strategy-dashboard-hmh-auto";
 const cache = new WeakMap();
 const domain = id => id.split(".")[0];
@@ -100,7 +100,7 @@ function markAvailability(views,h,data){
       Object.assign(c,replacement,{grid_options:{columns:6,rows:3},vertical:true});
       delete c.min; delete c.max; delete c.severity;
     }
-    if(badge || c.type==="picture-entity") c.show_state=true;
+    if(badge) c.show_state=true;
     if(c.type==="tile"){
       c.state_content="state";
       c.tap_action={action:"more-info"};
@@ -125,11 +125,25 @@ function availabilityChanged(a,b,old,h){
   return b.rows.some(e=>offline(old,e.id)!==offline(h,e.id) ||
     (e.power_entity && offline(old,e.power_entity)!==offline(h,e.power_entity)));
 }
+// Keep the signed image URL in memory only, never in the saved strategy.
+const backgroundIds=new WeakMap();
+function backgroundImage(h,ids){
+  for(const id of ids){
+    const state=h.states[id], url=state?.attributes?.entity_picture;
+    if(!url || ["unknown","unavailable"].includes(state.state)) continue;
+    if(!url.startsWith("/api/image_proxy/")) continue;
+    return url+(url.includes("?")?"&":"?")+"hmh_v="+encodeURIComponent(state.state);
+  }
+  return null;
+}
 class HMHAuto extends HTMLElement {
   static getConfigElement(){return document.createElement(editorTag);}
   static registryDependencies=["entities","areas","devices","labels"];
   static shouldRegenerate(c,old,h){
     if (!old || old.entities!==h.entities || old.labels!==h.labels) return true;
+    const ids=backgroundIds.get(old.entities);
+    if(ids?.some(id=>old.states[id]!==h.states[id]) &&
+       backgroundImage(old,ids)!==backgroundImage(h,ids)) return true;
     const a=catalog(c,old), b=catalog(c,h);
     if(a?.key!==b?.key || availabilityChanged(a,b,old,h)) return true;
     if(a && a.rows.some(e=>domain(e.id)==="cover" &&
@@ -195,8 +209,10 @@ class HMHAuto extends HTMLElement {
     if(inputs.length) home.sections.push(grid([title("Ingresso rete","mdi:transmission-tower"),
       ...inputs.map((id,i)=>graph(id,h.states[id]?.attributes.friendly_name || id,i%2?"indigo":"teal",inputs.length===1?12:6))]));
     for(const id of inputs) powers.add(id);
-    for(const id of selected(" sfondo","image")) home.sections.push(grid([
-      {type:"picture-entity",entity:id,show_name:false,show_state:false}]));
+    const images=selected(" sfondo","image");
+    if(h.entities) backgroundIds.set(h.entities,images);
+    const image=backgroundImage(h,images);
+    if(image) home.background={image,opacity:45,size:"cover",alignment:"center",repeat:"no-repeat",attachment:"fixed"};
     if(!data.rows.length) home.sections.unshift(grid([{type:"markdown",content:"### Nessuna stanza\nAssegna un’area e l’etichetta HMH Dashboard alle entità."}]));
     if(agenda.length) home.sections.push(grid([title("Agenda","mdi:calendar"),
       {type:"calendar",initial_view:"listWeek",entities:agenda}]));

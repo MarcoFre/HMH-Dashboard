@@ -24,6 +24,21 @@ for(const [d,suffix] of [["weather",""],["image"," Sfondo"],["calendar"," Calend
  const h=make(build([row]));
  h.labels.a={label_id:"a",name:"HMH Dashboard"+suffix};
  h.entities[d+".test"]={labels:["a"]};
+ if(d==="image"){
+   const picture=state=>({state,attributes:{entity_picture:"/api/image_proxy/image.test?demo=1"}});
+   h.states["image.test"]=picture("v1");
+   const result=await gen(h);
+   assert.equal(result.views[0].background.image,"/api/image_proxy/image.test?demo=1&hmh_v=v1");
+   assert.equal(result.views[0].background.size,"cover");
+   assert(!JSON.stringify(result.views[0].sections).includes("image.test"));
+   assert(!result.views[1].background);
+   const next=state=>({...h,states:{...h.states,"image.test":picture(state)}});
+   assert(S.shouldRegenerate(config,h,next("v2")));
+   assert(!S.shouldRegenerate(config,h,next("v1")));
+   assert(S.shouldRegenerate(config,h,next("unavailable")));
+   assert(!(await gen(next("unavailable"))).views[0].background);
+   assert(S.shouldRegenerate(config,next("unavailable"),h));
+ }
  assert(JSON.stringify(await gen(h)).includes(d+".test"));
  h.entities[d+".test"].labels=[];
  assert(!JSON.stringify(await gen(h)).includes(d+".test"));
